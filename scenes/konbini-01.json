@@ -16,10 +16,15 @@
         "en": "No reply needed — staff greet every customer. A small nod is enough."
       },
       "choices": [
-        { "label": { "vi": "Đặt hộp cơm lên quầy", "en": "Put the bento on the counter" }, "action": "placeBento", "next": "heat" }
+        {
+          "label": { "vi": "Đặt hộp cơm lên quầy", "en": "Put the bento on the counter" },
+          "action": "placeBento",
+          "next": "heat"
+        }
       ]
     },
     "heat": {
+      "before": "scan",
       "mood": "neutral",
       "jp": [["お"], ["弁当", "べんとう"], ["、"], ["温", "あたた"], ["めますか？"]],
       "romaji": "Obentō, atatamemasu ka?",
@@ -84,7 +89,7 @@
             "vi": "Phần lớn cửa hàng tính vài yên cho túi nilon, nên nhiều người từ chối và tự mang túi.",
             "en": "Bags cost a few yen at most stores, so many people say no and carry their own."
           },
-          "next": "thanks"
+          "next": "pay"
         },
         {
           "say": {
@@ -98,17 +103,104 @@
             "vi": "Không sao — lấy túi chỉ cộng thêm vài yên vào tổng tiền. (Nhìn màn hình tính tiền nhé!)",
             "en": "No problem — a bag just adds a few yen to the total. (Look at the screen!)"
           },
+          "next": "pay_bag"
+        }
+      ]
+    },
+    "pay": {
+      "mood": "neutral",
+      "jp": [["498"], ["円", "えん"], ["になります。"]],
+      "romaji": "Yonhyaku kyūjūhachi-en ni narimasu.",
+      "tr": { "vi": "Của quý khách hết 498 yên ạ.", "en": "That comes to 498 yen." },
+      "tip": {
+        "vi": "「〜円になります」 là câu quen thuộc ở quầy, nghĩa là \"của quý khách hết ~ yên\".",
+        "en": "「〜円になります」 is the standard counter phrase: \"that comes to ~ yen\"."
+      },
+      "choices": [
+        {
+          "say": {
+            "jp": [["カードで。"]],
+            "romaji": "Kādo de.",
+            "tr": { "vi": "Tôi trả bằng thẻ.", "en": "By card." }
+          },
+          "verdict": "ok",
+          "action": "payCard",
+          "note": {
+            "vi": "Chạm thẻ vào máy là xong. Ở nhiều konbini bạn tự chọn cách trả trên màn hình phía khách — mỗi cửa hàng một kiểu.",
+            "en": "Just tap your card on the reader. At many konbini you pick the payment method yourself on the customer screen — it varies by store."
+          },
+          "next": "thanks"
+        },
+        {
+          "say": {
+            "jp": [["現金", "げんきん"], ["で。"]],
+            "romaji": "Genkin de.",
+            "tr": { "vi": "Tôi trả tiền mặt.", "en": "Cash." }
+          },
+          "verdict": "ok",
+          "action": "payCash",
+          "note": {
+            "vi": "Đặt tiền vào khay nhỏ trên quầy thay vì đưa tận tay. Nhân viên lấy tiền từ khay và để tiền thối lại vào khay.",
+            "en": "Put the money in the small tray instead of handing it over. The clerk takes it from the tray and puts your change back in it."
+          },
+          "next": "thanks"
+        }
+      ]
+    },
+    "pay_bag": {
+      "mood": "neutral",
+      "jp": [["501"], ["円", "えん"], ["になります。"]],
+      "romaji": "Gohyaku ichi-en ni narimasu.",
+      "tr": { "vi": "Của quý khách hết 501 yên ạ.", "en": "That comes to 501 yen." },
+      "tip": {
+        "vi": "「〜円になります」 là câu quen thuộc ở quầy, nghĩa là \"của quý khách hết ~ yên\".",
+        "en": "「〜円になります」 is the standard counter phrase: \"that comes to ~ yen\"."
+      },
+      "choices": [
+        {
+          "say": {
+            "jp": [["カードで。"]],
+            "romaji": "Kādo de.",
+            "tr": { "vi": "Tôi trả bằng thẻ.", "en": "By card." }
+          },
+          "verdict": "ok",
+          "action": "payCard",
+          "note": {
+            "vi": "Chạm thẻ vào máy là xong. Ở nhiều konbini bạn tự chọn cách trả trên màn hình phía khách — mỗi cửa hàng một kiểu.",
+            "en": "Just tap your card on the reader. At many konbini you pick the payment method yourself on the customer screen — it varies by store."
+          },
+          "next": "thanks"
+        },
+        {
+          "say": {
+            "jp": [["現金", "げんきん"], ["で。"]],
+            "romaji": "Genkin de.",
+            "tr": { "vi": "Tôi trả tiền mặt.", "en": "Cash." }
+          },
+          "verdict": "ok",
+          "action": "payCash",
+          "note": {
+            "vi": "Đặt tiền vào khay nhỏ trên quầy thay vì đưa tận tay. Nhân viên lấy tiền từ khay và để tiền thối lại vào khay.",
+            "en": "Put the money in the small tray instead of handing it over. The clerk takes it from the tray and puts your change back in it."
+          },
           "next": "thanks"
         }
       ]
     },
     "thanks": {
+      "before": "handOver",
       "mood": "happy",
       "anim": "bow",
       "jp": [["ありがとうございました！"]],
       "romaji": "Arigatō gozaimashita!",
       "tr": { "vi": "Cảm ơn quý khách ạ!", "en": "Thank you very much!" },
-      "choices": [{ "label": { "vi": "Chơi lại ↺", "en": "Play again ↺" }, "action": "restart", "next": "welcome" }]
+      "choices": [
+        {
+          "label": { "vi": "Chơi lại ↺", "en": "Play again ↺" },
+          "action": "restart",
+          "next": "welcome"
+        }
+      ]
     }
   }
 }

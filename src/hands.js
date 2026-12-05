@@ -45,7 +45,8 @@ export function buildBento() {
   return b;
 }
 
-function makeHand(side) {
+// flat = true: bàn tay ngửa cầm thẻ/đồng xu (ngón cái nằm sát lòng bàn tay)
+export function makeHand(side, { flat = false } = {}) {
   const skin = toon(PAL.skin);
   const sleeveMat = toon(0x5468b8);
   const h = new THREE.Group();
@@ -62,8 +63,13 @@ function makeHand(side) {
   }
   // ngón cái đè lên nắp
   const thumb = mesh(new THREE.CapsuleGeometry(0.013, 0.045, 4, 8), skin, { line: 0.003 });
-  thumb.position.set(side * 0.005, 0.1, 0.03);
-  thumb.rotation.set(Math.PI / 2 - 0.3, side * 0.5, 0);
+  if (flat) {
+    thumb.position.set(side * 0.04, 0.006, 0.035);
+    thumb.rotation.set(Math.PI / 2, 0, side * 0.6);
+  } else {
+    thumb.position.set(side * 0.005, 0.1, 0.03);
+    thumb.rotation.set(Math.PI / 2 - 0.3, side * 0.5, 0);
+  }
   h.add(thumb);
   const thumbBase = mesh(new THREE.SphereGeometry(0.022, 10, 8), skin, { line: 0.003 });
   thumbBase.position.set(side * 0.03, 0.03, 0.055);
@@ -79,6 +85,67 @@ function makeHand(side) {
   cuff.position.copy(dir.clone().multiplyScalar(0.06)).add(new THREE.Vector3(side * 0.01, -0.02, 0.04));
   h.add(cuff);
   return h;
+}
+
+// Túi nilon (khi khách chọn lấy túi) — bọc quanh hộp cơm, có 2 quai
+export function buildBag() {
+  const bag = new THREE.Group();
+  const mat = toon(0xfbfbf8);
+  const W = 0.3, H = 0.13, D = 0.22, T = 0.004;
+  const wall = (w, h, d, x, y, z) => {
+    const m = mesh(new THREE.BoxGeometry(w, h, d), mat, { line: 0.003 });
+    m.position.set(x, y, z);
+    bag.add(m);
+  };
+  wall(W, T, D, 0, T / 2, 0);                 // đáy
+  wall(W, H, T, 0, H / 2, D / 2);             // trước
+  wall(W, H, T, 0, H / 2, -D / 2);            // sau
+  wall(T, H, D, W / 2, H / 2, 0);             // phải
+  wall(T, H, D, -W / 2, H / 2, 0);            // trái
+  for (const sx of [-1, 1]) {
+    const handle = mesh(new THREE.TorusGeometry(0.045, 0.006, 6, 16, Math.PI), mat, { line: 0.002 });
+    handle.position.set(sx * 0.09, H, 0);
+    handle.rotation.y = Math.PI / 2;
+    bag.add(handle);
+  }
+  // chữ cửa hàng trên túi
+  const logo = sign(0.12, 0.05, 64, (ctx, w, h) => {
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
+    fitText(ctx, 'ひだまりマート', w / 2, h * 0.55, w - 6, 30, { color: '#1f8f8a' });
+  }, { lit: false });
+  logo.position.set(0, H * 0.55, D / 2 + 0.003);
+  bag.add(logo);
+  return bag;
+}
+
+// Tay phải của người chơi đưa thẻ / đồng xu (gắn vào camera khi dùng)
+export function buildPayHand() {
+  const root = new THREE.Group();
+  root.scale.setScalar(0.78);
+  const hand = makeHand(1, { flat: true });
+  root.add(hand);
+  const card = new THREE.Group();
+  const cardBody = mesh(new RoundedBoxGeometry(0.086, 0.004, 0.054, 2, 0.002), toon(0x5468b8), { line: 0.002 });
+  card.add(cardBody);
+  const stripe = mesh(new THREE.BoxGeometry(0.086, 0.0045, 0.01), toon(PAL.sun), { line: 0 });
+  stripe.position.z = -0.012;
+  card.add(stripe);
+  card.position.set(-0.01, 0.002, -0.01);
+  card.rotation.y = 0.3;
+  root.add(card);
+  root.visible = false;
+  return { root, card };
+}
+
+// Đồng xu (to hơn thật một chút để nhìn rõ trên màn hình)
+export function buildCoin(yen) {
+  const big = yen === 500;
+  const r = big ? 0.02 : 0.016;
+  const c = mesh(new THREE.CylinderGeometry(r, r, 0.004, 24), toon(big ? 0xd8b65a : 0xd9dde2), { line: 0.002 });
+  c.position.y = 0.002;
+  const g = new THREE.Group();
+  g.add(c);
+  return g;
 }
 
 export function buildHands() {
@@ -107,9 +174,10 @@ export function buildHands() {
       const dist = 0.62;
       const halfH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * dist;
       api.baseY = -halfH * 0.7;
-      root.position.set(0, api.baseY + api.offsetY, -dist);
+      root.position.set(0, api.baseY + api.offsetY, -dist + api.offsetZ);
     },
     offsetY: 0,
+    offsetZ: 0, // < 0: vươn tay ra phía trước (nhận hàng qua quầy)
   };
   return api;
 }

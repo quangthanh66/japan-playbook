@@ -51,6 +51,8 @@ export class Dialogue {
     const { el, clerk } = this;
     el.choices.innerHTML = '';
     el.choices.classList.add('hidden');
+    // hành động trước câu thoại (vd: quét mã vạch trước khi hỏi hâm nóng)
+    if (step.before && this.actions[step.before]) await this.actions[step.before]();
     clerk.setMood(step.mood || 'neutral');
     el.bubble.innerHTML = this.bubbleHTML(step, step.tip);
     el.bubble.classList.remove('hidden');
@@ -98,12 +100,17 @@ export class Dialogue {
     } else {
       el.bubble.classList.add('hidden');
     }
-    if (c.action && this.actions[c.action]) await this.actions[c.action]();
+    // Đóng dấu ngay sau câu trả lời, rồi mới tới hành động (hâm, trả tiền…)
     if (c.verdict) {
       clerk.setMood(c.verdict === 'ok' ? 'happy' : 'awkward');
       if (c.verdict === 'ok') clerk.nod();
       this.stamp(c.verdict);
-      await wait(0.6);
+      await wait(c.action ? 1.0 : 0.6);
+    }
+    if (c.action && this.actions[c.action]) {
+      el.player.classList.add('hidden');
+      el.hanko.className = 'hanko hidden';
+      await this.actions[c.action]();
     }
     if (c.note) await this.showNote(this.t(c.note), c.verdict);
     el.player.classList.add('hidden');

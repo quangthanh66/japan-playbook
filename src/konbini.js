@@ -66,9 +66,6 @@ export function buildKonbini(scene) {
   const counter = mesh(rbox(3.0, 0.92, 0.62, 0.03), toon(PAL.white));
   counter.position.set(0, 0.46, -0.87);
   g.add(counter);
-  const kick = mesh(new THREE.BoxGeometry(2.96, 0.1, 0.6), toon(0x4a4452), { line: 0 });
-  kick.position.set(0, 0.05, -0.85);
-  g.add(kick);
   const stripe = mesh(new THREE.BoxGeometry(3.01, 0.12, 0.01), toon(PAL.teal), { line: 0 });
   stripe.position.set(0, 0.74, -0.555);
   g.add(stripe);
@@ -81,7 +78,7 @@ export function buildKonbini(scene) {
 
   // Máy tính tiền (phía khách thấy màn hình tổng tiền)
   const reg = new THREE.Group();
-  reg.position.set(0.78, COUNTER_TOP, -1.0);
+  reg.position.set(0.58, COUNTER_TOP, -1.0);
   g.add(reg);
   const regBase = mesh(rbox(0.44, 0.12, 0.36, 0.02), toon(0x3a3f4a));
   regBase.position.y = 0.06;
@@ -93,9 +90,11 @@ export function buildKonbini(scene) {
   disp.position.set(-0.1, 0.38, 0.13);
   disp.rotation.x = -0.15;
   reg.add(disp);
-  const totalScreen = sign(0.22, 0.12, 128, (ctx, w, h) => drawTotal(ctx, w, h, 498));
+  // Màn hình tổng tiền trống cho tới khi nhân viên quét mã
+  const totalScreen = sign(0.22, 0.12, 128, (ctx, w, h) => drawTotal(ctx, w, h, null));
   totalScreen.position.set(0, 0, 0.019);
   disp.add(totalScreen);
+  fx.totalScreen = totalScreen;
   fx.setTotal = (yen) => {
     const t = totalScreen.userData.tex;
     drawTotal(t.userData.ctx, t.image.width, t.image.height, yen);
@@ -107,20 +106,43 @@ export function buildKonbini(scene) {
   clerkScreen.rotation.y = Math.PI;
   reg.add(clerkScreen);
 
-  // Máy quẹt thẻ
+  // Máy quét mã cầm tay, đặt trên góc máy tính tiền
+  const scanner = new THREE.Group();
+  const scHead = mesh(rbox(0.07, 0.045, 0.06, 0.01), toon(0x3a3f4a), { line: 0.004 });
+  scHead.position.set(0, 0.03, 0.02);
+  scanner.add(scHead);
+  const scGrip = mesh(rbox(0.035, 0.03, 0.09, 0.01), toon(0x3a3f4a), { line: 0.004 });
+  scGrip.position.set(0, 0.015, -0.05);
+  scanner.add(scGrip);
+  const scLightMat = new THREE.MeshBasicMaterial({ color: 0x5a2a2a });
+  const scLight = new THREE.Mesh(new THREE.PlaneGeometry(0.05, 0.025), scLightMat);
+  scLight.position.set(0, 0.03, 0.051);
+  scanner.add(scLight);
+  scanner.position.set(0.43, COUNTER_TOP + 0.12, -1.06); // góc máy tính tiền gần nhân viên
+  g.add(scanner);
+  fx.scanner = {
+    obj: scanner,
+    home: { pos: scanner.position.clone(), quat: scanner.quaternion.clone() },
+    flash: (on) => scLightMat.color.set(on ? 0xff3b3b : 0x5a2a2a),
+  };
+
+  // Máy quẹt thẻ (phía khách)
   const term = mesh(rbox(0.1, 0.05, 0.16, 0.012), toon(0x2f333c));
-  term.position.set(0.38, COUNTER_TOP + 0.025, -0.7);
+  term.position.set(0.74, COUNTER_TOP + 0.025, -0.68);
   term.rotation.y = -0.2;
   g.add(term);
-  const termScreen = new THREE.Mesh(new THREE.PlaneGeometry(0.07, 0.05), new THREE.MeshBasicMaterial({ color: 0x8be0c7 }));
+  const termScreenMat = new THREE.MeshBasicMaterial({ color: 0x8be0c7 });
+  const termScreen = new THREE.Mesh(new THREE.PlaneGeometry(0.07, 0.05), termScreenMat);
   termScreen.rotation.x = -Math.PI / 2;
   termScreen.position.set(0, 0.026, -0.03);
   term.add(termScreen);
+  fx.terminal = { obj: term, flash: (on) => termScreenMat.color.set(on ? 0xffffff : 0x8be0c7) };
 
-  // Khay đựng tiền
+  // Khay đựng tiền (đặt tiền vào khay, không đưa tận tay)
   const tray = mesh(rbox(0.24, 0.02, 0.16, 0.008), toon(0x6d8fb3));
-  tray.position.set(0.12, COUNTER_TOP + 0.01, -0.66);
+  tray.position.set(0.34, COUNTER_TOP + 0.01, -0.66);
   g.add(tray);
+  fx.tray = tray;
 
   // Tủ giữ nóng đồ chiên (karaage)
   const hot = new THREE.Group();
@@ -160,7 +182,11 @@ export function buildKonbini(scene) {
     ctx.lineWidth = 6; ctx.strokeStyle = '#2b2233'; ctx.stroke();
     fitText(ctx, 'あつあつ からあげ', w / 2, h / 2 + 2, w - 40, 64, { color: '#d2452f' });
   });
-  hotSign.position.set(0, 0.56, 0.12);
+  // biển đứng trên nóc tủ (có tấm đỡ phía sau, không lơ lửng)
+  const hotSignBoard = mesh(new THREE.BoxGeometry(0.52, 0.12, 0.015), toon(0xfff7e0), { line: 0.004 });
+  hotSignBoard.position.set(0, 0.54, 0.0);
+  hot.add(hotSignBoard);
+  hotSign.position.set(0, 0.54, 0.0085);
   hot.add(hotSign);
 
   // Biển POP trên quầy: "レジ袋 有料" (túi nilon có tính phí)
@@ -192,37 +218,92 @@ export function buildKonbini(scene) {
   backTop.position.set(0, 0.97, -2.35);
   g.add(backTop);
 
+  // Vách ngăn hai bên khu nhân viên → tủ lạnh và kệ snack nằm ở khu của khách
+  for (const sx of [-1, 1]) {
+    const wall = mesh(rbox(0.05, 1.15, 1.38, 0.015), toon(PAL.white));
+    wall.position.set(sx * 1.8, 0.575, -1.91);
+    g.add(wall);
+    const cap = mesh(new THREE.BoxGeometry(0.07, 0.05, 1.4), toon(PAL.teal), { line: 0.005 });
+    cap.position.set(sx * 1.8, 1.175, -1.91);
+    g.add(cap);
+  }
+
   // Lò vi sóng — dùng cho tình huống "温めますか？"
+  // Lò vi sóng rỗng ruột, có cửa bản lề → đặt hộp cơm vào được thật.
+  // Kích thước ngoài 0.52 × 0.30 × 0.38; khoang trong x -0.24..0.12, y 0.02..0.28.
   const mw = new THREE.Group();
   mw.position.set(1.0, 0.99, -2.33);
   g.add(mw);
-  const mwBody = mesh(rbox(0.52, 0.3, 0.38, 0.02), toon(0xf2f2f2));
-  mwBody.position.y = 0.15;
-  mw.add(mwBody);
-  const mwWinMat = new THREE.MeshBasicMaterial({ color: 0x33404d });
-  const mwWin = new THREE.Mesh(new THREE.PlaneGeometry(0.32, 0.2), mwWinMat);
-  mwWin.position.set(-0.06, 0.15, 0.192);
-  mw.add(mwWin);
-  const mwPanel = new THREE.Mesh(new THREE.PlaneGeometry(0.08, 0.22), new THREE.MeshBasicMaterial({ color: 0x9fb4c2 }));
-  mwPanel.position.set(0.18, 0.15, 0.192);
+  const mwMat = toon(0xf2f2f2);
+  const cavityMat = toon(0x55606b);
+  const part = (w, h, d, x, y, z, mat = mwMat) => {
+    const p = mesh(new THREE.BoxGeometry(w, h, d), mat, { line: mat === mwMat ? 0.005 : 0 });
+    p.position.set(x, y, z);
+    mw.add(p);
+    return p;
+  };
+  part(0.52, 0.02, 0.38, 0, 0.01, 0);            // đáy
+  part(0.52, 0.02, 0.38, 0, 0.29, 0);            // nóc
+  part(0.02, 0.26, 0.38, -0.25, 0.15, 0);        // vách trái
+  part(0.14, 0.26, 0.38, 0.19, 0.15, 0);         // cột bảng điều khiển (phải)
+  part(0.36, 0.26, 0.02, -0.06, 0.15, -0.18);    // vách sau
+  const cavityFloor = part(0.36, 0.004, 0.34, -0.06, 0.022, 0, cavityMat);
+  const cavityBack = part(0.36, 0.26, 0.004, -0.06, 0.15, -0.168, cavityMat);
+  const mwPanel = new THREE.Mesh(new THREE.PlaneGeometry(0.09, 0.22), new THREE.MeshBasicMaterial({ color: 0x9fb4c2 }));
+  mwPanel.position.set(0.19, 0.15, 0.191);
   mw.add(mwPanel);
-  fx.microwave = { group: mw, setOn: (on) => mwWinMat.color.set(on ? 0xffb347 : 0x33404d) };
+  // cửa: bản lề ở mép trái
+  const door = new THREE.Group();
+  door.position.set(-0.26, 0.15, 0.2);
+  mw.add(door);
+  const doorFrame = mesh(rbox(0.38, 0.29, 0.02, 0.008), mwMat, { line: 0.005 });
+  doorFrame.position.set(0.19, 0, 0);
+  door.add(doorFrame);
+  const winMat = new THREE.MeshBasicMaterial({ color: 0x1d262e, transparent: true, opacity: 0.55, depthWrite: false });
+  const win = new THREE.Mesh(new THREE.PlaneGeometry(0.28, 0.19), winMat);
+  win.position.set(0.17, 0, 0.011);
+  door.add(win);
+  const lightOn = (on) => {
+    cavityMat.color.set(on ? 0xffb347 : 0x55606b);
+    winMat.color.set(on ? 0xffc46b : 0x1d262e);
+    winMat.opacity = on ? 0.35 : 0.55;
+  };
+  fx.microwave = {
+    group: mw,
+    // vị trí đặt hộp cơm bên trong khoang (toạ độ thế giới)
+    inside: new THREE.Vector3(1.0 - 0.06, 0.99 + 0.025, -2.33 + 0.02),
+    setOn: lightOn,
+    setDoor: (p) => { door.rotation.y = -1.75 * p; door.updateMatrixWorld(true); }, // 0 = đóng, 1 = mở
+    // tay nắm cửa (mép phải của cửa) — toạ độ thế giới
+    handle: () => door.localToWorld(new THREE.Vector3(0.35, 0, 0.075)),
+  };
+  const mwHandle = mesh(new THREE.BoxGeometry(0.018, 0.16, 0.02), toon(0xbfc5cc), { line: 0.003 });
+  mwHandle.position.set(0.35, 0, 0.02);
+  door.add(mwHandle);
+  void cavityFloor; void cavityBack;
 
-  // Máy pha cà phê
+  // Máy pha cà phê (thấp hơn kệ phía trên; ly nằm trong hốc rót)
   const cof = new THREE.Group();
   cof.position.set(-1.0, 0.99, -2.33);
   g.add(cof);
-  const cofBody = mesh(rbox(0.36, 0.5, 0.34, 0.02), toon(0x3a3f4a));
-  cofBody.position.y = 0.25;
-  cof.add(cofBody);
-  const cofSign = sign(0.3, 0.08, 96, (ctx, w, h) => {
+  const cofMat = toon(0x3a3f4a);
+  const cofBase = mesh(rbox(0.36, 0.03, 0.34, 0.01), cofMat);
+  cofBase.position.set(0, 0.015, 0);
+  cof.add(cofBase);
+  const cofBack = mesh(rbox(0.36, 0.32, 0.16, 0.015), cofMat);
+  cofBack.position.set(0, 0.16, -0.09);
+  cof.add(cofBack);
+  const cofHead = mesh(rbox(0.36, 0.1, 0.34, 0.015), cofMat);
+  cofHead.position.set(0, 0.27, 0);
+  cof.add(cofHead);
+  const cofSign = sign(0.3, 0.07, 96, (ctx, w, h) => {
     ctx.fillStyle = '#3a3f4a'; ctx.fillRect(0, 0, w, h);
     fitText(ctx, 'コーヒー', w / 2, h / 2 + 2, w - 16, 60, { color: '#ffc93c' });
   });
-  cofSign.position.set(0, 0.42, 0.172);
+  cofSign.position.set(0, 0.27, 0.172);
   cof.add(cofSign);
   const cup = mesh(new THREE.CylinderGeometry(0.035, 0.028, 0.08, 16), toon(0xffffff), { line: 0.004 });
-  cup.position.set(0, 0.06, 0.08);
+  cup.position.set(0, 0.07, 0.07);
   cof.add(cup);
 
   // Kệ hàng trên tường sau
@@ -324,13 +405,21 @@ export function buildKonbini(scene) {
     }
   }
 
-  return { group: g, fx, bentoSpot: new THREE.Vector3(0.0, COUNTER_TOP + 0.03, -0.78) };
+  // Hộp cơm nằm sát mặt quầy (gốc của hộp ở đáy hộp)
+  return { group: g, fx, bentoSpot: new THREE.Vector3(-0.08, COUNTER_TOP + 0.004, -0.9) };
 }
 
 function drawTotal(ctx, w, h, yen) {
   ctx.fillStyle = '#0f2a2a';
   ctx.fillRect(0, 0, w, h);
   ctx.fillStyle = '#7dffc8';
+  if (yen == null) {
+    ctx.font = `700 ${Math.round(h * 0.24)}px ${JP_FONT}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('いらっしゃいませ', w / 2, h / 2);
+    return;
+  }
   ctx.font = `700 ${Math.round(h * 0.26)}px ${JP_FONT}`;
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';

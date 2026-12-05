@@ -39,6 +39,36 @@
     "voice": "ja-JP-KeitaNeural",
     "seconds": 1.968
   },
+  "pay.mp3": {
+    "text": "498円になります。",
+    "voice": "ja-JP-NanamiNeural",
+    "seconds": 3.24
+  },
+  "pay-say0.mp3": {
+    "text": "カードで。",
+    "voice": "ja-JP-KeitaNeural",
+    "seconds": 1.872
+  },
+  "pay-say1.mp3": {
+    "text": "現金で。",
+    "voice": "ja-JP-KeitaNeural",
+    "seconds": 1.872
+  },
+  "pay_bag.mp3": {
+    "text": "501円になります。",
+    "voice": "ja-JP-NanamiNeural",
+    "seconds": 2.64
+  },
+  "pay_bag-say0.mp3": {
+    "text": "カードで。",
+    "voice": "ja-JP-KeitaNeural",
+    "seconds": 1.872
+  },
+  "pay_bag-say1.mp3": {
+    "text": "現金で。",
+    "voice": "ja-JP-KeitaNeural",
+    "seconds": 1.872
+  },
   "thanks.mp3": {
     "text": "ありがとうございました！",
     "voice": "ja-JP-NanamiNeural",
