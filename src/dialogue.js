@@ -7,8 +7,18 @@ import { wait } from './tween.js';
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ruby = (segs) => segs.map(([t, r]) => (r ? `<ruby>${esc(t)}<rt>${esc(r)}</rt></ruby>` : esc(t))).join('');
 
+// Chữ giao diện theo ngôn ngữ người xem. Hiện tại: Việt – Nhật.
+export const UI = {
+  vi: { tip: 'Mẹo', why: 'Vì sao?', next: 'Tiếp →', ok: 'TỐT', miss: 'SUÝT ĐÚNG' },
+  en: { tip: 'Tip', why: 'Why?', next: 'Next →', ok: 'GOOD', miss: 'SO CLOSE' },
+};
+
 export class Dialogue {
-  constructor({ script, clerk, actions, stage, camera }) {
+  constructor({ script, clerk, actions, stage, camera, lang = 'vi' }) {
+    this.lang = lang;
+    this.ui = UI[lang] || UI.en;
+    // lấy bản dịch theo ngôn ngữ; nếu thiếu thì dùng tiếng Anh
+    this.t = (x) => (x == null ? '' : typeof x === 'string' ? x : x[lang] ?? x.en ?? '');
     this.script = script;
     this.clerk = clerk;
     this.actions = actions;
@@ -30,8 +40,8 @@ export class Dialogue {
   bubbleHTML(line, tip) {
     return `<div class="jp">${ruby(line.jp)}</div>
       <div class="romaji">${esc(line.romaji || '')}</div>
-      <div class="en">${esc(line.en || '')}</div>
-      ${tip ? `<div class="tip"><b>Tip</b> ${esc(tip)}</div>` : ''}`;
+      <div class="en">${esc(this.t(line.tr))}</div>
+      ${tip ? `<div class="tip"><b>${this.ui.tip}</b> ${esc(this.t(tip))}</div>` : ''}`;
   }
 
   async play(id) {
@@ -46,7 +56,7 @@ export class Dialogue {
     void el.bubble.offsetWidth;
     el.bubble.classList.add('pop-in');
     if (step.anim === 'bow') clerk.bow();
-    clerk.talk(0.35 + step.romaji.length * 0.045);
+    clerk.talk(0.35 + (step.romaji || '').length * 0.045);
     await wait(0.6);
     this.showChoices(step);
   }
@@ -58,8 +68,8 @@ export class Dialogue {
       const b = document.createElement('button');
       b.className = 'choice' + (c.say ? '' : ' action');
       b.innerHTML = c.say
-        ? `<span class="jp">${ruby(c.say.jp)}</span><span class="romaji">${esc(c.say.romaji)}</span><span class="en">${esc(c.say.en)}</span>`
-        : `<span class="en">${esc(c.label)}</span>`;
+        ? `<span class="jp">${ruby(c.say.jp)}</span><span class="romaji">${esc(c.say.romaji)}</span><span class="en">${esc(this.t(c.say.tr))}</span>`
+        : `<span class="en">${esc(this.t(c.label))}</span>`;
       b.onclick = () => this.choose(step, c);
       el.choices.appendChild(b);
     }
@@ -70,7 +80,7 @@ export class Dialogue {
     const { el, clerk } = this;
     el.choices.classList.add('hidden');
     if (c.say) {
-      el.player.innerHTML = `<div class="jp">${ruby(c.say.jp)}</div><div class="romaji">${esc(c.say.romaji)}</div><div class="en">${esc(c.say.en)}</div>`;
+      el.player.innerHTML = `<div class="jp">${ruby(c.say.jp)}</div><div class="romaji">${esc(c.say.romaji)}</div><div class="en">${esc(this.t(c.say.tr))}</div>`;
       el.player.classList.remove('hidden');
       el.bubble.classList.add('hidden');
       await wait(0.9);
@@ -84,7 +94,7 @@ export class Dialogue {
       this.stamp(c.verdict);
       await wait(0.6);
     }
-    if (c.note) await this.showNote(c.note, c.verdict);
+    if (c.note) await this.showNote(this.t(c.note), c.verdict);
     el.player.classList.add('hidden');
     el.hanko.className = 'hanko hidden';
     this.play(c.next);
@@ -93,8 +103,8 @@ export class Dialogue {
   stamp(kind) {
     const h = this.el.hanko;
     h.innerHTML = kind === 'ok'
-      ? '<span class="main">良</span><span class="sub">GOOD</span>'
-      : '<span class="main v">惜しい</span><span class="sub">SO CLOSE</span>';
+      ? `<span class="main">良</span><span class="sub">${this.ui.ok}</span>`
+      : `<span class="main v">惜しい</span><span class="sub">${this.ui.miss}</span>`;
     h.className = 'hanko ' + kind;
     void h.offsetWidth;
     h.classList.add('stamp');
@@ -103,7 +113,7 @@ export class Dialogue {
   showNote(text, verdict) {
     const n = this.el.note;
     n.className = 'note ' + (verdict || '');
-    n.innerHTML = `<div class="why">Why?</div><p>${esc(text)}</p><button class="next">Next →</button>`;
+    n.innerHTML = `<div class="why">${this.ui.why}</div><p>${esc(text)}</p><button class="next">${this.ui.next}</button>`;
     return new Promise((res) => {
       n.querySelector('button').onclick = () => {
         n.classList.add('hidden');

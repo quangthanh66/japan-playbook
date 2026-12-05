@@ -135,7 +135,11 @@ const actions = {
 };
 
 const script = await (await fetch('scenes/konbini-01.json')).json();
-const dialogue = new Dialogue({ script, clerk, actions, stage, camera });
+// Ngôn ngữ người xem: mặc định tiếng Việt; thêm ?lang=en để xem bản tiếng Anh.
+const lang = new URLSearchParams(location.search).get('lang') || 'vi';
+document.documentElement.lang = lang;
+const dialogue = new Dialogue({ script, clerk, actions, stage, camera, lang });
+document.querySelector('.loc').textContent = `ひだまりマート · ${lang === 'vi' ? 'Cửa hàng tiện lợi' : 'Konbini'}`;
 
 // ---------- Thanh công cụ xem thử ----------
 const controls = new OrbitControls(camera, canvas);

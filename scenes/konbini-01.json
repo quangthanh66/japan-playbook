@@ -1,6 +1,6 @@
 {
   "id": "konbini-01",
-  "title": "Heat it up?",
+  "title": { "vi": "Có hâm nóng không?", "en": "Heat it up?" },
   "location": "Hidamari Mart · konbini",
   "status": "draft — chưa qua người bản xứ duyệt",
   "start": "welcome",
@@ -10,35 +10,59 @@
       "anim": "bow",
       "jp": [["いらっしゃいませ！"]],
       "romaji": "Irasshaimase!",
-      "en": "Welcome!",
-      "tip": "No reply needed — staff greet every customer. A small nod is enough.",
+      "tr": { "vi": "Xin mời quý khách!", "en": "Welcome!" },
+      "tip": {
+        "vi": "Không cần đáp lại — nhân viên chào mọi khách bước vào. Gật đầu nhẹ là đủ.",
+        "en": "No reply needed — staff greet every customer. A small nod is enough."
+      },
       "choices": [
-        { "label": "Put the bento on the counter", "action": "placeBento", "next": "heat" }
+        { "label": { "vi": "Đặt hộp cơm lên quầy", "en": "Put the bento on the counter" }, "action": "placeBento", "next": "heat" }
       ]
     },
     "heat": {
       "mood": "neutral",
       "jp": [["お"], ["弁当", "べんとう"], ["、"], ["温", "あたた"], ["めますか？"]],
       "romaji": "Obentō, atatamemasu ka?",
-      "en": "Shall I heat up your bento?",
+      "tr": { "vi": "Cơm hộp có cần hâm nóng không ạ?", "en": "Shall I heat up your bento?" },
       "choices": [
         {
-          "say": { "jp": [["はい、お"], ["願", "ねが"], ["いします。"]], "romaji": "Hai, onegai shimasu.", "en": "Yes, please." },
+          "say": {
+            "jp": [["はい、お"], ["願", "ねが"], ["いします。"]],
+            "romaji": "Hai, onegai shimasu.",
+            "tr": { "vi": "Vâng, nhờ anh/chị ạ.", "en": "Yes, please." }
+          },
           "verdict": "ok",
           "action": "heat",
-          "note": "Clear and polite. They heat it in the microwave behind the counter — it only takes a moment.",
+          "note": {
+            "vi": "Rõ ràng và lịch sự. Nhân viên sẽ hâm bằng lò vi sóng phía sau quầy, chỉ mất một lát.",
+            "en": "Clear and polite. They heat it in the microwave behind the counter — it only takes a moment."
+          },
           "next": "bag"
         },
         {
-          "say": { "jp": [["大丈夫", "だいじょうぶ"], ["です。"]], "romaji": "Daijōbu desu.", "en": "I'm fine. (= No, thanks.)" },
+          "say": {
+            "jp": [["大丈夫", "だいじょうぶ"], ["です。"]],
+            "romaji": "Daijōbu desu.",
+            "tr": { "vi": "Không cần đâu ạ.", "en": "I'm fine. (= No, thanks.)" }
+          },
           "verdict": "ok",
-          "note": "Here 大丈夫です means \"no, thanks\". A small wave of the hand makes it extra clear.",
+          "note": {
+            "vi": "Ở đây 大丈夫です nghĩa là \"không cần đâu, cảm ơn\" (không phải \"ổn\"). Xua nhẹ tay sẽ càng rõ ý.",
+            "en": "Here 大丈夫です means \"no, thanks\". A small wave of the hand makes it extra clear."
+          },
           "next": "bag"
         },
         {
-          "say": { "jp": [["ありがとう！"]], "romaji": "Arigatō!", "en": "Thanks!" },
+          "say": {
+            "jp": [["ありがとう！"]],
+            "romaji": "Arigatō!",
+            "tr": { "vi": "Cảm ơn!", "en": "Thanks!" }
+          },
           "verdict": "miss",
-          "note": "Friendly — but the clerk still doesn't know: heat it or not? Answer yes or no first.",
+          "note": {
+            "vi": "Thân thiện đấy — nhưng nhân viên vẫn chưa biết: hâm hay không hâm? Hãy trả lời có hoặc không trước.",
+            "en": "Friendly — but the clerk still doesn't know: heat it or not? Answer yes or no first."
+          },
           "next": "heat"
         }
       ]
@@ -47,19 +71,33 @@
       "mood": "neutral",
       "jp": [["袋", "ふくろ"], ["はご"], ["利用", "りよう"], ["ですか？"]],
       "romaji": "Fukuro wa go-riyō desu ka?",
-      "en": "Would you like a bag?",
+      "tr": { "vi": "Quý khách có lấy túi không ạ?", "en": "Would you like a bag?" },
       "choices": [
         {
-          "say": { "jp": [["大丈夫", "だいじょうぶ"], ["です。"]], "romaji": "Daijōbu desu.", "en": "I'm fine. (= No, thanks.)" },
+          "say": {
+            "jp": [["大丈夫", "だいじょうぶ"], ["です。"]],
+            "romaji": "Daijōbu desu.",
+            "tr": { "vi": "Không cần đâu ạ.", "en": "I'm fine. (= No, thanks.)" }
+          },
           "verdict": "ok",
-          "note": "Bags cost a few yen at most stores, so many people say no and carry their own.",
+          "note": {
+            "vi": "Phần lớn cửa hàng tính vài yên cho túi nilon, nên nhiều người từ chối và tự mang túi.",
+            "en": "Bags cost a few yen at most stores, so many people say no and carry their own."
+          },
           "next": "thanks"
         },
         {
-          "say": { "jp": [["お"], ["願", "ねが"], ["いします。"]], "romaji": "Onegai shimasu.", "en": "Yes, please." },
+          "say": {
+            "jp": [["お"], ["願", "ねが"], ["いします。"]],
+            "romaji": "Onegai shimasu.",
+            "tr": { "vi": "Vâng, cho tôi xin ạ.", "en": "Yes, please." }
+          },
           "verdict": "ok",
           "action": "bag",
-          "note": "No problem — a bag just adds a few yen to the total. (Look at the screen!)",
+          "note": {
+            "vi": "Không sao — lấy túi chỉ cộng thêm vài yên vào tổng tiền. (Nhìn màn hình tính tiền nhé!)",
+            "en": "No problem — a bag just adds a few yen to the total. (Look at the screen!)"
+          },
           "next": "thanks"
         }
       ]
@@ -69,8 +107,8 @@
       "anim": "bow",
       "jp": [["ありがとうございました！"]],
       "romaji": "Arigatō gozaimashita!",
-      "en": "Thank you very much!",
-      "choices": [{ "label": "Play again ↺", "action": "restart", "next": "welcome" }]
+      "tr": { "vi": "Cảm ơn quý khách ạ!", "en": "Thank you very much!" },
+      "choices": [{ "label": { "vi": "Chơi lại ↺", "en": "Play again ↺" }, "action": "restart", "next": "welcome" }]
     }
   }
 }
