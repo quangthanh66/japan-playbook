@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en" class="loading">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Japan Playbook — Konbini (prototype)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700;900&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="src/style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./node_modules/three/build/three.module.js",
+        "three/addons/": "./node_modules/three/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="stage">
+    <canvas id="c"></canvas>
+    <div id="overlay">
+      <div class="hud">
+        <div class="brand"><span class="dot"></span>Japan Playbook</div>
+        <div class="loc">ひだまりマート · Konbini</div>
+      </div>
+      <div id="bubble-clerk" class="bubble clerk hidden"></div>
+      <div id="bubble-player" class="bubble player hidden"></div>
+      <div id="hanko" class="hanko hidden"></div>
+      <div id="note" class="note hidden"></div>
+      <div id="choices" class="choices hidden"></div>
+      <div id="pop" class="pop"></div>
+    </div>
+    <div class="loader">Loading…</div>
+  </div>
+
+  <!-- Thanh công cụ chỉ để xem thử (không xuất hiện trong video) -->
+  <div id="devbar">
+    <button id="btn-portrait" title="Xem khung dọc như video Reels">Khung 9:16</button>
+    <button id="btn-romaji" title="Hiện/ẩn phiên âm Latin">Romaji</button>
+    <button id="btn-free" title="Kéo chuột để xoay quanh cảnh">Camera tự do</button>
+    <button id="btn-restart">Chơi lại</button>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

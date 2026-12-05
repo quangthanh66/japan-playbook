@@ -1,0 +1,146 @@
+import * as THREE from 'three';
+import { wait } from './tween.js';
+
+// Chạy một tình huống từ file JSON (scenes/*.json).
+// Cùng file JSON này sau này sẽ dùng cho "director mode" để xuất video.
+
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const ruby = (segs) => segs.map(([t, r]) => (r ? `<ruby>${esc(t)}<rt>${esc(r)}</rt></ruby>` : esc(t))).join('');
+
+export class Dialogue {
+  constructor({ script, clerk, actions, stage, camera }) {
+    this.script = script;
+    this.clerk = clerk;
+    this.actions = actions;
+    this.stage = stage;
+    this.camera = camera;
+    const $ = (id) => document.getElementById(id);
+    this.el = {
+      bubble: $('bubble-clerk'),
+      player: $('bubble-player'),
+      choices: $('choices'),
+      hanko: $('hanko'),
+      note: $('note'),
+    };
+    this._v = new THREE.Vector3();
+  }
+
+  start() { return this.play(this.script.start); }
+
+  bubbleHTML(line, tip) {
+    return `<div class="jp">${ruby(line.jp)}</div>
+      <div class="romaji">${esc(line.romaji || '')}</div>
+      <div class="en">${esc(line.en || '')}</div>
+      ${tip ? `<div class="tip"><b>Tip</b> ${esc(tip)}</div>` : ''}`;
+  }
+
+  async play(id) {
+    const step = this.script.steps[id];
+    const { el, clerk } = this;
+    el.choices.innerHTML = '';
+    el.choices.classList.add('hidden');
+    clerk.setMood(step.mood || 'neutral');
+    el.bubble.innerHTML = this.bubbleHTML(step, step.tip);
+    el.bubble.classList.remove('hidden');
+    el.bubble.classList.remove('pop-in');
+    void el.bubble.offsetWidth;
+    el.bubble.classList.add('pop-in');
+    if (step.anim === 'bow') clerk.bow();
+    clerk.talk(0.35 + step.romaji.length * 0.045);
+    await wait(0.6);
+    this.showChoices(step);
+  }
+
+  showChoices(step) {
+    const { el } = this;
+    el.choices.innerHTML = '';
+    for (const c of step.choices) {
+      const b = document.createElement('button');
+      b.className = 'choice' + (c.say ? '' : ' action');
+      b.innerHTML = c.say
+        ? `<span class="jp">${ruby(c.say.jp)}</span><span class="romaji">${esc(c.say.romaji)}</span><span class="en">${esc(c.say.en)}</span>`
+        : `<span class="en">${esc(c.label)}</span>`;
+      b.onclick = () => this.choose(step, c);
+      el.choices.appendChild(b);
+    }
+    el.choices.classList.remove('hidden');
+  }
+
+  async choose(step, c) {
+    const { el, clerk } = this;
+    el.choices.classList.add('hidden');
+    if (c.say) {
+      el.player.innerHTML = `<div class="jp">${ruby(c.say.jp)}</div><div class="romaji">${esc(c.say.romaji)}</div><div class="en">${esc(c.say.en)}</div>`;
+      el.player.classList.remove('hidden');
+      el.bubble.classList.add('hidden');
+      await wait(0.9);
+    } else {
+      el.bubble.classList.add('hidden');
+    }
+    if (c.action && this.actions[c.action]) await this.actions[c.action]();
+    if (c.verdict) {
+      clerk.setMood(c.verdict === 'ok' ? 'happy' : 'awkward');
+      if (c.verdict === 'ok') clerk.nod();
+      this.stamp(c.verdict);
+      await wait(0.6);
+    }
+    if (c.note) await this.showNote(c.note, c.verdict);
+    el.player.classList.add('hidden');
+    el.hanko.className = 'hanko hidden';
+    this.play(c.next);
+  }
+
+  stamp(kind) {
+    const h = this.el.hanko;
+    h.innerHTML = kind === 'ok'
+      ? '<span class="main">良</span><span class="sub">GOOD</span>'
+      : '<span class="main v">惜しい</span><span class="sub">SO CLOSE</span>';
+    h.className = 'hanko ' + kind;
+    void h.offsetWidth;
+    h.classList.add('stamp');
+  }
+
+  showNote(text, verdict) {
+    const n = this.el.note;
+    n.className = 'note ' + (verdict || '');
+    n.innerHTML = `<div class="why">Why?</div><p>${esc(text)}</p><button class="next">Next →</button>`;
+    return new Promise((res) => {
+      n.querySelector('button').onclick = () => {
+        n.classList.add('hidden');
+        res();
+      };
+    });
+  }
+
+  // Đặt bong bóng thoại phía trên đầu nhân viên (chiếu toạ độ 3D → 2D).
+  update() {
+    const b = this.el.bubble;
+    if (b.classList.contains('hidden')) return;
+    const r = this.stage.getBoundingClientRect();
+    const toPx = (v) => [(v.x * 0.5 + 0.5) * r.width, (-v.y * 0.5 + 0.5) * r.height];
+    this.clerk.head.getWorldPosition(this._v);
+    const top3 = this._v.clone().add(new THREE.Vector3(0, 0.26, 0));
+    const [x, y] = toPx(this._v.project(this.camera));
+    const [, yTop] = toPx(top3.project(this.camera));
+    const rad = Math.abs(y - yTop);
+    const w = b.offsetWidth, h = b.offsetHeight;
+    let left, top, side;
+    if (r.width >= r.height) {
+      // Khung ngang: bong bóng nằm cạnh đầu để không che mặt nhân viên
+      side = 'left';
+      left = x + rad * 1.25;
+      if (left + w > r.width - 12) { side = 'right'; left = x - rad * 1.25 - w; }
+      top = Math.min(Math.max(y - h * 0.55, r.height * 0.1), r.height - h - 12);
+      b.style.setProperty('--tail-y', `${Math.min(Math.max(y - top, 22), h - 22)}px`);
+    } else {
+      // Khung dọc 9:16: bong bóng phía trên đầu
+      side = 'top';
+      left = Math.min(Math.max(x - w / 2, 12), r.width - w - 12);
+      top = Math.max(yTop - h - 22, r.height * 0.08);
+      b.style.setProperty('--tail', `${Math.min(Math.max(x - left, 24), w - 24)}px`);
+    }
+    b.dataset.tail = side;
+    b.style.left = `${left}px`;
+    b.style.top = `${top}px`;
+  }
+}

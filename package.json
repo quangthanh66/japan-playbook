@@ -1,0 +1,17 @@
+{
+  "name": "japan-playbook",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Japan Playbook - 3D Japan situation game + short-video director mode (three.js)",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/quangthanh66/japan-playbook.git"
+  },
+  "dependencies": {
+    "three": "0.170.0"
+  }
+}

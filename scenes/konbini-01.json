@@ -1,0 +1,76 @@
+{
+  "id": "konbini-01",
+  "title": "Heat it up?",
+  "location": "Hidamari Mart · konbini",
+  "status": "draft — chưa qua người bản xứ duyệt",
+  "start": "welcome",
+  "steps": {
+    "welcome": {
+      "mood": "happy",
+      "anim": "bow",
+      "jp": [["いらっしゃいませ！"]],
+      "romaji": "Irasshaimase!",
+      "en": "Welcome!",
+      "tip": "No reply needed — staff greet every customer. A small nod is enough.",
+      "choices": [
+        { "label": "Put the bento on the counter", "action": "placeBento", "next": "heat" }
+      ]
+    },
+    "heat": {
+      "mood": "neutral",
+      "jp": [["お"], ["弁当", "べんとう"], ["、"], ["温", "あたた"], ["めますか？"]],
+      "romaji": "Obentō, atatamemasu ka?",
+      "en": "Shall I heat up your bento?",
+      "choices": [
+        {
+          "say": { "jp": [["はい、お"], ["願", "ねが"], ["いします。"]], "romaji": "Hai, onegai shimasu.", "en": "Yes, please." },
+          "verdict": "ok",
+          "action": "heat",
+          "note": "Clear and polite. They heat it in the microwave behind the counter — it only takes a moment.",
+          "next": "bag"
+        },
+        {
+          "say": { "jp": [["大丈夫", "だいじょうぶ"], ["です。"]], "romaji": "Daijōbu desu.", "en": "I'm fine. (= No, thanks.)" },
+          "verdict": "ok",
+          "note": "Here 大丈夫です means \"no, thanks\". A small wave of the hand makes it extra clear.",
+          "next": "bag"
+        },
+        {
+          "say": { "jp": [["ありがとう！"]], "romaji": "Arigatō!", "en": "Thanks!" },
+          "verdict": "miss",
+          "note": "Friendly — but the clerk still doesn't know: heat it or not? Answer yes or no first.",
+          "next": "heat"
+        }
+      ]
+    },
+    "bag": {
+      "mood": "neutral",
+      "jp": [["袋", "ふくろ"], ["はご"], ["利用", "りよう"], ["ですか？"]],
+      "romaji": "Fukuro wa go-riyō desu ka?",
+      "en": "Would you like a bag?",
+      "choices": [
+        {
+          "say": { "jp": [["大丈夫", "だいじょうぶ"], ["です。"]], "romaji": "Daijōbu desu.", "en": "I'm fine. (= No, thanks.)" },
+          "verdict": "ok",
+          "note": "Bags cost a few yen at most stores, so many people say no and carry their own.",
+          "next": "thanks"
+        },
+        {
+          "say": { "jp": [["お"], ["願", "ねが"], ["いします。"]], "romaji": "Onegai shimasu.", "en": "Yes, please." },
+          "verdict": "ok",
+          "action": "bag",
+          "note": "No problem — a bag just adds a few yen to the total. (Look at the screen!)",
+          "next": "thanks"
+        }
+      ]
+    },
+    "thanks": {
+      "mood": "happy",
+      "anim": "bow",
+      "jp": [["ありがとうございました！"]],
+      "romaji": "Arigatō gozaimashita!",
+      "en": "Thank you very much!",
+      "choices": [{ "label": "Play again ↺", "action": "restart", "next": "welcome" }]
+    }
+  }
+}
