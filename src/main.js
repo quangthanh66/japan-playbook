@@ -4,6 +4,7 @@ import { buildKonbini } from './konbini.js';
 import { buildClerk } from './clerk.js';
 import { buildHands } from './hands.js';
 import { Dialogue } from './dialogue.js';
+import { Voice } from './voice.js';
 import { tween, wait, ease, updateTweens } from './tween.js';
 
 // Chờ font Nhật tải xong rồi mới vẽ biển hiệu (tránh chữ bị font dự phòng).
@@ -138,7 +139,9 @@ const script = await (await fetch('scenes/konbini-01.json')).json();
 // Ngôn ngữ người xem: mặc định tiếng Việt; thêm ?lang=en để xem bản tiếng Anh.
 const lang = new URLSearchParams(location.search).get('lang') || 'vi';
 document.documentElement.lang = lang;
-const dialogue = new Dialogue({ script, clerk, actions, stage, camera, lang });
+const voice = new Voice(script.id);
+await voice.load();
+const dialogue = new Dialogue({ script, clerk, actions, stage, camera, voice, lang });
 document.querySelector('.loc').textContent = `ひだまりマート · ${lang === 'vi' ? 'Cửa hàng tiện lợi' : 'Konbini'}`;
 
 // ---------- Thanh công cụ xem thử ----------
@@ -200,5 +203,18 @@ const advance = async (seconds, fps = 30) => {
     await Promise.resolve();
   }
 };
-window.JP = { THREE, scene, camera, clerk, hands, world, dialogue, actions, tick, advance };
-dialogue.start();
+window.JP = { THREE, scene, camera, clerk, hands, world, dialogue, actions, voice, tick, advance };
+
+// Trình duyệt chỉ cho phát tiếng sau khi người dùng bấm → màn "Bấm để bắt đầu".
+const startEl = document.getElementById('start');
+startEl.classList.remove('hidden');
+startEl.querySelector('button').onclick = () => {
+  startEl.classList.add('hidden');
+  dialogue.start();
+};
+document.getElementById('btn-sound').onclick = (e) => {
+  voice.enabled = !voice.enabled;
+  if (!voice.enabled) voice.stop();
+  e.currentTarget.classList.toggle('on', voice.enabled);
+  e.currentTarget.textContent = voice.enabled ? 'Âm thanh: bật' : 'Âm thanh: tắt';
+};

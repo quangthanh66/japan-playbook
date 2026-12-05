@@ -1,0 +1,47 @@
+{
+  "welcome.mp3": {
+    "text": "いらっしゃいませ！",
+    "voice": "ja-JP-NanamiNeural",
+    "seconds": 1.968
+  },
+  "heat.mp3": {
+    "text": "お弁当、温めますか？",
+    "voice": "ja-JP-NanamiNeural",
+    "seconds": 2.832
+  },
+  "heat-say0.mp3": {
+    "text": "はい、お願いします。",
+    "voice": "ja-JP-KeitaNeural",
+    "seconds": 2.664
+  },
+  "heat-say1.mp3": {
+    "text": "大丈夫です。",
+    "voice": "ja-JP-KeitaNeural",
+    "seconds": 1.944
+  },
+  "heat-say2.mp3": {
+    "text": "ありがとう！",
+    "voice": "ja-JP-KeitaNeural",
+    "seconds": 1.872
+  },
+  "bag.mp3": {
+    "text": "袋はご利用ですか？",
+    "voice": "ja-JP-NanamiNeural",
+    "seconds": 2.52
+  },
+  "bag-say0.mp3": {
+    "text": "大丈夫です。",
+    "voice": "ja-JP-KeitaNeural",
+    "seconds": 1.944
+  },
+  "bag-say1.mp3": {
+    "text": "お願いします。",
+    "voice": "ja-JP-KeitaNeural",
+    "seconds": 1.968
+  },
+  "thanks.mp3": {
+    "text": "ありがとうございました！",
+    "voice": "ja-JP-NanamiNeural",
+    "seconds": 2.304
+  }
+}

@@ -18,6 +18,18 @@ Thanh công cụ góc phải (chỉ để xem thử, không có trong video):
 - **Camera tự do**: kéo chuột để xoay quanh cảnh.
 - **Chơi lại**: tải lại tình huống.
 
+## Giọng đọc tiếng Nhật (giọng AI)
+
+Giọng do Microsoft Edge TTS tạo (nhân viên: `ja-JP-NanamiNeural`, người chơi: `ja-JP-KeitaNeural`).
+Khi sửa câu thoại trong `scenes/*.json`, tạo lại giọng:
+
+```powershell
+python -m pip install --user edge-tts
+python tools/make_voices.py scenes/konbini-01.json
+```
+
+File ra ở `audio/<scene>/` kèm `manifest.json` (độ dài từng câu). Khi đăng video/game phải ghi rõ là giọng AI.
+
 ## Cấu trúc
 
 | File | Vai trò |

@@ -14,7 +14,8 @@ export const UI = {
 };
 
 export class Dialogue {
-  constructor({ script, clerk, actions, stage, camera, lang = 'vi' }) {
+  constructor({ script, clerk, actions, stage, camera, voice, lang = 'vi' }) {
+    this.voice = voice;
     this.lang = lang;
     this.ui = UI[lang] || UI.en;
     // lấy bản dịch theo ngôn ngữ; nếu thiếu thì dùng tiếng Anh
@@ -38,7 +39,8 @@ export class Dialogue {
   start() { return this.play(this.script.start); }
 
   bubbleHTML(line, tip) {
-    return `<div class="jp">${ruby(line.jp)}</div>
+    return `<button class="replay" title="Nghe lại" aria-label="Nghe lại">🔊</button>
+      <div class="jp">${ruby(line.jp)}</div>
       <div class="romaji">${esc(line.romaji || '')}</div>
       <div class="en">${esc(this.t(line.tr))}</div>
       ${tip ? `<div class="tip"><b>${this.ui.tip}</b> ${esc(this.t(tip))}</div>` : ''}`;
@@ -55,16 +57,24 @@ export class Dialogue {
     el.bubble.classList.remove('pop-in');
     void el.bubble.offsetWidth;
     el.bubble.classList.add('pop-in');
+    const file = `${id}.mp3`;
+    el.bubble.querySelector('.replay').onclick = () => {
+      const s = this.voice?.play(file);
+      if (s) clerk.talk(s * 0.8);
+    };
     if (step.anim === 'bow') clerk.bow();
-    clerk.talk(0.35 + (step.romaji || '').length * 0.045);
-    await wait(0.6);
-    this.showChoices(step);
+    const sec = this.voice?.play(file) || 0;
+    clerk.talk(sec ? sec * 0.8 : 0.35 + (step.romaji || '').length * 0.045);
+    // Nghe trước, chọn sau: hiện lựa chọn khi nhân viên gần nói xong
+    await wait(Math.max(0.6, sec * 0.75));
+    this.showChoices(id, step);
   }
 
-  showChoices(step) {
+  showChoices(id, step) {
     const { el } = this;
     el.choices.innerHTML = '';
-    for (const c of step.choices) {
+    for (const [i, c] of step.choices.entries()) {
+      c._voice = c.say ? `${id}-say${i}.mp3` : null;
       const b = document.createElement('button');
       b.className = 'choice' + (c.say ? '' : ' action');
       b.innerHTML = c.say
@@ -83,7 +93,8 @@ export class Dialogue {
       el.player.innerHTML = `<div class="jp">${ruby(c.say.jp)}</div><div class="romaji">${esc(c.say.romaji)}</div><div class="en">${esc(this.t(c.say.tr))}</div>`;
       el.player.classList.remove('hidden');
       el.bubble.classList.add('hidden');
-      await wait(0.9);
+      const sec = this.voice?.play(c._voice) || 0;
+      await wait(Math.max(0.9, sec * 0.8));
     } else {
       el.bubble.classList.add('hidden');
     }
